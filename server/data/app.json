@@ -1,0 +1,235 @@
+{
+  "counters": {
+    "technicians": 12,
+    "users": 13,
+    "overtime_entries": 3
+  },
+  "technicians": [
+    {
+      "id": 1,
+      "name": "Adriano Fonseca batista",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.171Z"
+    },
+    {
+      "id": 2,
+      "name": "Daniel Rosa dos Santos",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.446Z"
+    },
+    {
+      "id": 3,
+      "name": "DANIEL SOARES SARDEIRO",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.676Z"
+    },
+    {
+      "id": 4,
+      "name": "ERICO SANTOS SOUZA",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.923Z"
+    },
+    {
+      "id": 5,
+      "name": "Henrique Barbosa Pereira Martins",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.150Z"
+    },
+    {
+      "id": 6,
+      "name": "JOSE MARIA ALVES DOS SANTOS",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.488Z"
+    },
+    {
+      "id": 7,
+      "name": "Elcione Batista de Araújo",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.818Z"
+    },
+    {
+      "id": 8,
+      "name": "Victor Cawã Ferreira Arouche",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.912Z"
+    },
+    {
+      "id": 9,
+      "name": "Ulisses Nogueira Sousa",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.999Z"
+    },
+    {
+      "id": 10,
+      "name": "MATHEUS RIBEIRO DE PAULA",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.080Z"
+    },
+    {
+      "id": 11,
+      "name": "Rosenberg Lemes Moreira",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.186Z"
+    },
+    {
+      "id": 12,
+      "name": "Samuel Victor Martins ramalho",
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.264Z"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password_hash": "$2a$10$Os9xe2cgfUUnJPzOYBXq5OM62934bQA/D1G1cXYqBhZT6jUGHPH.i",
+      "role": "admin",
+      "technician_id": null,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.168Z"
+    },
+    {
+      "id": 2,
+      "username": "adriano.fonseca.batista",
+      "password_hash": "$2a$10$pKd8kHAlsBU/Cmjoci7.H.dFcY4T5qgWUYuYzaGAIFZgBvgDwrR/.",
+      "role": "employee",
+      "technician_id": 1,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.445Z"
+    },
+    {
+      "id": 3,
+      "username": "daniel.rosa.dos.santos",
+      "password_hash": "$2a$10$4ptrMVWX5VZCchMEd70eoe2ZKlsfUzwcMyI8YWOvgFUFQqtzA3lcC",
+      "role": "employee",
+      "technician_id": 2,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.675Z"
+    },
+    {
+      "id": 4,
+      "username": "daniel.soares.sardeiro",
+      "password_hash": "$2a$10$JzSv.KKTfc4bRYxFMv1IHOACLb49aoY/rlYZSdQJXclKeC6fhKSdG",
+      "role": "employee",
+      "technician_id": 3,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:34.922Z"
+    },
+    {
+      "id": 5,
+      "username": "erico.santos.souza",
+      "password_hash": "$2a$10$fIDFNkVDMDJmvPZbaYFSue4NXkdTQGIbmWkVQavPe.LHCB/PnUPeK",
+      "role": "employee",
+      "technician_id": 4,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.149Z"
+    },
+    {
+      "id": 6,
+      "username": "henrique.barbosa.pereira.martins",
+      "password_hash": "$2a$10$P0RXSWsO73W.fj9klE5ahuzcBb6WSHKcDeQzUUCxadqahUZFLTkaq",
+      "role": "employee",
+      "technician_id": 5,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.487Z"
+    },
+    {
+      "id": 7,
+      "username": "jose.maria.alves.dos.santos",
+      "password_hash": "$2a$10$XUkBiFWvitRIkS2tPL75v.9Ssmza6YgSN1ffEb01ynYPcfAUWs4AS",
+      "role": "employee",
+      "technician_id": 6,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.817Z"
+    },
+    {
+      "id": 8,
+      "username": "elcione.batista.de.araujo",
+      "password_hash": "$2a$10$30zjH1S4iWma0Y76lewXMeBGhHkUecnwNbZCP1kvKzOzVyUInnJTW",
+      "role": "employee",
+      "technician_id": 7,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.911Z"
+    },
+    {
+      "id": 9,
+      "username": "victor.cawa.ferreira.arouche",
+      "password_hash": "$2a$10$KCvRzgSPvYlcYCwsZdw.DexXLrmCgs.zxMW8zAUZIwC0LFji5ck1y",
+      "role": "employee",
+      "technician_id": 8,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:35.998Z"
+    },
+    {
+      "id": 10,
+      "username": "ulisses.nogueira.sousa",
+      "password_hash": "$2a$10$wJWPWoqm.gpQcXr0sfhFcum9yjEVf/GJ1dneo1N6XEQ1kRJA9zNoG",
+      "role": "employee",
+      "technician_id": 9,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.080Z"
+    },
+    {
+      "id": 11,
+      "username": "matheus.ribeiro.de.paula",
+      "password_hash": "$2a$10$wmUFFU5pljlXrZKPBtMwt.ty9iX9ovHXsNsTZrUFGG1/VZYptBKsO",
+      "role": "employee",
+      "technician_id": 10,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.186Z"
+    },
+    {
+      "id": 12,
+      "username": "rosenberg.lemes.moreira",
+      "password_hash": "$2a$10$eMwda/pLnPxVEn.gdnxiyutRQmt4uj9Cc/yC0dr5W.NL8UwuKnRZ6",
+      "role": "employee",
+      "technician_id": 11,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.263Z"
+    },
+    {
+      "id": 13,
+      "username": "samuel.victor.martins.ramalho",
+      "password_hash": "$2a$10$qulNW5cpIUMrLxn5oyDBIum3mB9eJciYRduPWMSX1djel/CjBMTom",
+      "role": "employee",
+      "technician_id": 12,
+      "active": 1,
+      "created_at": "2026-02-20T18:22:36.338Z"
+    }
+  ],
+  "overtime_entries": [
+    {
+      "id": 1,
+      "date": "2026-02-20",
+      "technician_id": 5,
+      "hours": 7,
+      "multiplier": 1,
+      "reason": null,
+      "created_by_user_id": 1,
+      "created_at": "2026-02-20T18:23:38.588Z"
+    },
+    {
+      "id": 2,
+      "date": "2026-02-20",
+      "technician_id": 5,
+      "hours": 3,
+      "multiplier": 1,
+      "reason": null,
+      "created_by_user_id": 1,
+      "created_at": "2026-02-20T18:23:47.559Z"
+    },
+    {
+      "id": 3,
+      "date": "2026-02-20",
+      "technician_id": 11,
+      "hours": 22,
+      "multiplier": 1,
+      "reason": null,
+      "created_by_user_id": 1,
+      "created_at": "2026-02-20T18:32:16.379Z"
+    }
+  ],
+  "app_config": {
+    "default_multiplier": "1"
+  }
+}

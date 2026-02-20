@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPTY - Banco de Horas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+    body { font-family: "Plus Jakarta Sans", sans-serif; background: #f7f7f5; color: #292524; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+    .input { width: 100%; border: 1px solid #e7e5e4; border-radius: 12px; padding: 10px 12px; font-size: 14px; background: #fff; }
+    .btn { border-radius: 12px; font-weight: 700; font-size: 13px; padding: 10px 14px; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-6">
+    <div class="card w-full max-w-md p-8">
+      <h1 class="text-2xl font-extrabold text-stone-800">Acesso OPTY</h1>
+      <p class="text-sm text-stone-500 mt-1">Login real para uso multiusuário.</p>
+      <form id="loginForm" class="space-y-4 mt-6">
+        <div>
+          <label class="text-xs font-bold uppercase text-stone-500">Usuário</label>
+          <input id="usernameInput" class="input mt-1" required />
+        </div>
+        <div>
+          <label class="text-xs font-bold uppercase text-stone-500">Senha</label>
+          <input id="passwordInput" type="password" class="input mt-1" required />
+        </div>
+        <p id="loginError" class="text-sm text-rose-600 hidden"></p>
+        <button type="submit" class="btn w-full bg-stone-900 text-white">Entrar</button>
+      </form>
+      <div class="mt-5 text-xs text-stone-500">
+        <p><strong>Admin:</strong> admin / admin123</p>
+        <p><strong>Funcionários:</strong> senha padrão 1234</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="appScreen" class="hidden">
+    <header class="bg-stone-900 text-stone-100">
+      <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">OPTY • Banco de Horas</h1>
+          <p class="text-xs text-stone-400" id="whoAmI"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="monthBadge" class="text-xs uppercase tracking-wider bg-stone-800 px-3 py-2 rounded-lg font-bold"></span>
+          <button id="logoutBtn" class="btn bg-white text-stone-900">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div class="card p-4">
+          <p class="text-xs uppercase text-stone-500 font-bold">Lançamentos no Mês</p>
+          <p id="kpiRate" class="text-2xl font-extrabold mt-2">0</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs uppercase text-stone-500 font-bold">Horas Lançadas</p>
+          <p id="kpiHours" class="text-2xl font-extrabold mt-2">0,00 h</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs uppercase text-stone-500 font-bold">Técnicos no Mês</p>
+          <p id="kpiTechs" class="text-2xl font-extrabold mt-2">0</p>
+        </div>
+        <div class="card p-4 bg-indigo-600 text-white">
+          <p class="text-xs uppercase text-indigo-100 font-bold">Saldo de Horas no Mês</p>
+          <p id="kpiTotal" class="text-2xl font-extrabold mt-2">0,00 h</p>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="card p-5 xl:col-span-1 space-y-5">
+          <div>
+            <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Filtro</h2>
+            <p class="text-xs text-stone-500 mt-1">Selecione o mês para visualizar o banco de horas.</p>
+          </div>
+          <form id="configForm" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Mês de referência</label>
+              <input id="monthFilter" type="month" class="input mt-1" />
+            </div>
+          </form>
+        </div>
+
+        <div class="card p-5 xl:col-span-2 space-y-5">
+          <div>
+            <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Novo Lançamento</h2>
+            <p class="text-xs text-stone-500 mt-1">Funcionário só lança para si mesmo.</p>
+          </div>
+          <form id="entryForm" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Data</label>
+              <input id="entryDate" type="date" class="input mt-1" required />
+            </div>
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Técnico</label>
+              <select id="entryTechnician" class="input mt-1" required></select>
+            </div>
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Horas</label>
+              <input id="entryHours" type="number" min="0.25" step="0.25" class="input mt-1" required />
+            </div>
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Tipo</label>
+              <input value="Banco de horas" class="input mt-1 bg-stone-100" disabled />
+            </div>
+            <div>
+              <label class="text-xs font-bold uppercase text-stone-500">Motivo</label>
+              <input id="entryReason" type="text" class="input mt-1" placeholder="Plantão, emergência, deslocamento..." />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="btn w-full bg-indigo-600 text-white">Adicionar lançamento</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="card p-5 xl:col-span-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Lançamentos do Mês</h2>
+            <div class="flex gap-2">
+              <button id="exportCsvBtn" class="btn bg-emerald-600 text-white">Exportar CSV</button>
+              <button id="clearMonthBtn" class="btn bg-rose-600 text-white">Limpar mês</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="border-b border-stone-200 text-stone-500 uppercase text-xs">
+                  <th class="text-left py-3 pr-4">Data</th>
+                  <th class="text-left py-3 pr-4">Técnico</th>
+                  <th class="text-left py-3 pr-4">Horas</th>
+                  <th class="text-left py-3 pr-4">Motivo</th>
+                  <th class="text-right py-3">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="entriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold mb-4">Resumo por Técnico</h2>
+          <div id="summaryByTech" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      token: localStorage.getItem("auth_token") || "",
+      currentUser: null,
+      technicians: [],
+      entries: [],
+      report: null,
+      config: { defaultMultiplier: 1 },
+      monthFilter: new Date().toISOString().slice(0, 7)
+    };
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (state.token) headers.Authorization = `Bearer ${state.token}`;
+      const resp = await fetch(`/api${path}`, { ...options, headers });
+      if (!resp.ok) {
+        let msg = "Erro na requisição.";
+        try {
+          const data = await resp.json();
+          msg = data.error || msg;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      if (resp.status === 204) return null;
+      return resp.json();
+    }
+
+    function showLogin() {
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("appScreen").classList.add("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+    }
+
+    function updateKpis() {
+      const report = state.report || { totalHours: 0, techniciansWithEntries: 0 };
+      document.getElementById("kpiRate").textContent = String(state.entries.length);
+      document.getElementById("kpiHours").textContent = `${Number(report.totalHours || 0).toFixed(2).replace(".", ",")} h`;
+      document.getElementById("kpiTechs").textContent = String(report.techniciansWithEntries || 0);
+      document.getElementById("kpiTotal").textContent = `${Number(report.totalHours || 0).toFixed(2).replace(".", ",")} h`;
+      document.getElementById("monthBadge").textContent = state.monthFilter;
+    }
+
+    function renderEntries() {
+      const tbody = document.getElementById("entriesTableBody");
+      if (!state.entries.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-stone-500">Sem lançamentos no mês selecionado.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.entries.map((e) => {
+        return `
+          <tr class="border-b border-stone-100">
+            <td class="py-3 pr-4">${e.date.split("-").reverse().join("/")}</td>
+            <td class="py-3 pr-4 font-bold">${e.technician_name}</td>
+            <td class="py-3 pr-4">${Number(e.hours).toFixed(2).replace(".", ",")} h</td>
+            <td class="py-3 pr-4">${e.reason || "-"}</td>
+            <td class="py-3 text-right">
+              <button onclick="removeEntry(${e.id})" class="text-rose-600 text-xs font-bold uppercase">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const container = document.getElementById("summaryByTech");
+      const list = state.report?.byTechnician || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="text-sm text-stone-500">Nenhum técnico com horas lançadas no mês.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((i) => `
+        <div class="border border-stone-200 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm">${i.technicianName}</p>
+            <p class="text-xs text-stone-500">${Number(i.hours).toFixed(2).replace(".", ",")} h</p>
+          </div>
+          <p class="font-bold text-sm">${Number(i.hours).toFixed(2).replace(".", ",")} h</p>
+        </div>
+      `).join("");
+    }
+
+    function renderTechnicianSelect() {
+      const select = document.getElementById("entryTechnician");
+      const isEmployee = state.currentUser?.role === "employee";
+      const allowed = isEmployee
+        ? state.technicians.filter((t) => t.id === state.currentUser.technicianId)
+        : state.technicians;
+      select.innerHTML = allowed.map((t) => `<option value="${t.id}">${t.name}</option>`).join("");
+      select.disabled = isEmployee;
+    }
+
+    function renderPermissions() {
+      const isAdmin = state.currentUser?.role === "admin";
+      const clearMonthBtn = document.getElementById("clearMonthBtn");
+      clearMonthBtn.disabled = !isAdmin;
+      clearMonthBtn.classList.toggle("opacity-50", !isAdmin);
+      document.getElementById("whoAmI").textContent =
+        isAdmin ? `Conectado como ${state.currentUser.username} (admin)` : `Conectado como ${state.currentUser.technicianName}`;
+    }
+
+    function renderAll() {
+      document.getElementById("monthFilter").value = state.monthFilter;
+      updateKpis();
+      renderEntries();
+      renderSummary();
+      renderTechnicianSelect();
+      renderPermissions();
+    }
+
+    async function refreshData() {
+      const [cfg, techs, entries, report] = await Promise.all([
+        api("/config"),
+        api("/technicians"),
+        api(`/entries?month=${state.monthFilter}`),
+        api(`/reports/monthly?month=${state.monthFilter}`)
+      ]);
+      state.config = cfg;
+      state.technicians = techs.filter((t) => t.active);
+      state.entries = entries;
+      state.report = report;
+      renderAll();
+    }
+
+    async function removeEntry(id) {
+      try {
+        await api(`/entries/${id}`, { method: "DELETE" });
+        await refreshData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+    window.removeEntry = removeEntry;
+
+    async function tryBootstrapSession() {
+      if (!state.token) return false;
+      try {
+        state.currentUser = await api("/me");
+        showApp();
+        await refreshData();
+        return true;
+      } catch (_) {
+        localStorage.removeItem("auth_token");
+        state.token = "";
+        state.currentUser = null;
+        return false;
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("loginForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const error = document.getElementById("loginError");
+        error.classList.add("hidden");
+        try {
+          const payload = await api("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: document.getElementById("usernameInput").value.trim(),
+              password: document.getElementById("passwordInput").value
+            })
+          });
+          state.token = payload.token;
+          state.currentUser = payload.user;
+          localStorage.setItem("auth_token", state.token);
+          showApp();
+          await refreshData();
+        } catch (err) {
+          error.textContent = err.message;
+          error.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("auth_token");
+        state.token = "";
+        state.currentUser = null;
+        showLogin();
+      });
+
+      document.getElementById("configForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+      });
+
+      document.getElementById("monthFilter").addEventListener("change", async (event) => {
+        state.monthFilter = event.target.value || state.monthFilter;
+        await refreshData();
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          await api("/entries", {
+            method: "POST",
+            body: JSON.stringify({
+              date: document.getElementById("entryDate").value,
+              technicianId: Number(document.getElementById("entryTechnician").value),
+              hours: Number(document.getElementById("entryHours").value),
+              multiplier: Number(state.config.defaultMultiplier || 1),
+              reason: document.getElementById("entryReason").value.trim()
+            })
+          });
+          document.getElementById("entryHours").value = "";
+          document.getElementById("entryReason").value = "";
+          await refreshData();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (!state.entries.length) return;
+        const lines = state.entries.map((e) => {
+          const reason = String(e.reason || "").replace(/"/g, '""');
+          return [e.date, e.technician_name, e.hours, `"${reason}"`].join(",");
+        });
+        const csv = ["data,tecnico,horas,motivo", ...lines].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `opty_horas_extras_${state.monthFilter}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("clearMonthBtn").addEventListener("click", async () => {
+        if (state.currentUser.role !== "admin") return;
+        if (!confirm(`Remover todos os lançamentos de ${state.monthFilter}?`)) return;
+        try {
+          await api(`/entries?month=${state.monthFilter}`, { method: "DELETE" });
+          await refreshData();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    }
+
+    async function init() {
+      bindEvents();
+      const ok = await tryBootstrapSession();
+      if (!ok) showLogin();
+      document.getElementById("entryDate").valueAsDate = new Date();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

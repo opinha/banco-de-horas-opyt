@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPTY - Horas Extras de Campo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+    body { font-family: "Plus Jakarta Sans", sans-serif; background: #f7f7f5; color: #292524; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05); }
+    .input { width: 100%; border: 1px solid #e7e5e4; border-radius: 12px; padding: 10px 12px; font-size: 14px; background: #fff; }
+    .btn { border-radius: 12px; font-weight: 700; font-size: 13px; padding: 10px 14px; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="bg-stone-900 text-stone-100">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">OPTY • Pagamento de Horas Extras</h1>
+        <p class="text-xs text-stone-400">Automação para técnicos de campo</p>
+      </div>
+      <div id="monthBadge" class="text-xs uppercase tracking-wider bg-stone-800 px-3 py-2 rounded-lg font-bold"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div class="card p-4">
+        <p class="text-xs uppercase text-stone-500 font-bold">Valor Base/Hora</p>
+        <p id="kpiRate" class="text-2xl font-extrabold mt-2">R$ 0,00</p>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs uppercase text-stone-500 font-bold">Horas Lançadas</p>
+        <p id="kpiHours" class="text-2xl font-extrabold mt-2">0,00 h</p>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs uppercase text-stone-500 font-bold">Técnicos no Mês</p>
+        <p id="kpiTechs" class="text-2xl font-extrabold mt-2">0</p>
+      </div>
+      <div class="card p-4 bg-indigo-600 text-white">
+        <p class="text-xs uppercase text-indigo-100 font-bold">Total a Pagar</p>
+        <p id="kpiTotal" class="text-2xl font-extrabold mt-2">R$ 0,00</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div class="card p-5 xl:col-span-1 space-y-5">
+        <div>
+          <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Configuração</h2>
+          <p class="text-xs text-stone-500 mt-1">Defina regras para cálculo automático.</p>
+        </div>
+        <form id="configForm" class="space-y-3">
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Valor da hora base (R$)</label>
+            <input id="baseRate" type="number" min="0" step="0.01" class="input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Multiplicador padrão</label>
+            <input id="defaultMultiplier" type="number" min="0.1" step="0.1" class="input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Mês de referência</label>
+            <input id="monthFilter" type="month" class="input mt-1" />
+          </div>
+          <button type="submit" class="btn w-full bg-stone-900 text-white">Salvar configuração</button>
+        </form>
+      </div>
+
+      <div class="card p-5 xl:col-span-2 space-y-5">
+        <div>
+          <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Novo Lançamento</h2>
+          <p class="text-xs text-stone-500 mt-1">Registre horas extras por técnico.</p>
+        </div>
+        <form id="entryForm" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Data</label>
+            <input id="entryDate" type="date" class="input mt-1" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Técnico</label>
+            <select id="entryTechnician" class="input mt-1" required></select>
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Horas</label>
+            <input id="entryHours" type="number" min="0.25" step="0.25" class="input mt-1" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Multiplicador</label>
+            <input id="entryMultiplier" type="number" min="0.1" step="0.1" class="input mt-1" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-stone-500">Motivo</label>
+            <input id="entryReason" type="text" class="input mt-1" placeholder="Plantão, emergência, deslocamento..." />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="btn w-full bg-indigo-600 text-white">Adicionar lançamento</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div class="card p-5 xl:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold">Lançamentos do Mês</h2>
+          <div class="flex gap-2">
+            <button id="exportCsvBtn" class="btn bg-emerald-600 text-white">Exportar CSV</button>
+            <button id="clearMonthBtn" class="btn bg-rose-600 text-white">Limpar mês</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 text-stone-500 uppercase text-xs">
+                <th class="text-left py-3 pr-4">Data</th>
+                <th class="text-left py-3 pr-4">Técnico</th>
+                <th class="text-left py-3 pr-4">Horas</th>
+                <th class="text-left py-3 pr-4">Mult.</th>
+                <th class="text-left py-3 pr-4">Valor</th>
+                <th class="text-left py-3 pr-4">Motivo</th>
+                <th class="text-right py-3">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="entriesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h2 class="text-sm uppercase tracking-wider text-stone-500 font-bold mb-4">Resumo por Técnico</h2>
+        <div id="summaryByTech" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "opty_overtime_app_v1";
+    const technicians = [
+      "Adriano Fonseca batista",
+      "Daniel Rosa dos Santos",
+      "DANIEL SOARES SARDEIRO",
+      "ERICO SANTOS SOUZA",
+      "Henrique Barbosa Pereira Martins",
+      "JOSE MARIA ALVES DOS SANTOS",
+      "Elcione Batista de Araújo",
+      "Victor Cawã Ferreira Arouche",
+      "Ulisses Nogueira Sousa",
+      "MATHEUS RIBEIRO DE PAULA",
+      "Rosenberg Lemes Moreira",
+      "Samuel Victor Martins ramalho"
+    ];
+
+    const state = {
+      config: {
+        baseRate: 60,
+        defaultMultiplier: 1.5,
+        monthFilter: new Date().toISOString().slice(0, 7)
+      },
+      entries: []
+    };
+
+    function brl(value) {
+      return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed?.config) state.config = { ...state.config, ...parsed.config };
+        if (Array.isArray(parsed?.entries)) state.entries = parsed.entries;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function monthOf(dateStr) {
+      return String(dateStr || "").slice(0, 7);
+    }
+
+    function calcValue(entry) {
+      return Number(entry.hours) * Number(state.config.baseRate) * Number(entry.multiplier);
+    }
+
+    function filteredEntries() {
+      return state.entries
+        .filter((e) => monthOf(e.date) === state.config.monthFilter)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function updateKPIs(entries) {
+      const totalHours = entries.reduce((acc, e) => acc + Number(e.hours), 0);
+      const totalValue = entries.reduce((acc, e) => acc + calcValue(e), 0);
+      const activeTechs = new Set(entries.map((e) => e.technician)).size;
+
+      document.getElementById("kpiRate").textContent = brl(state.config.baseRate);
+      document.getElementById("kpiHours").textContent = `${totalHours.toFixed(2).replace(".", ",")} h`;
+      document.getElementById("kpiTechs").textContent = String(activeTechs);
+      document.getElementById("kpiTotal").textContent = brl(totalValue);
+      document.getElementById("monthBadge").textContent = state.config.monthFilter;
+    }
+
+    function renderTable(entries) {
+      const tbody = document.getElementById("entriesTableBody");
+      if (!entries.length) {
+        tbody.innerHTML = `
+          <tr><td colspan="7" class="py-8 text-center text-stone-500">Sem lançamentos no mês selecionado.</td></tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = entries.map((e) => `
+        <tr class="border-b border-stone-100">
+          <td class="py-3 pr-4">${e.date.split("-").reverse().join("/")}</td>
+          <td class="py-3 pr-4 font-bold">${e.technician}</td>
+          <td class="py-3 pr-4">${Number(e.hours).toFixed(2).replace(".", ",")} h</td>
+          <td class="py-3 pr-4">${Number(e.multiplier).toFixed(1)}x</td>
+          <td class="py-3 pr-4 font-bold">${brl(calcValue(e))}</td>
+          <td class="py-3 pr-4">${e.reason || "-"}</td>
+          <td class="py-3 text-right">
+            <button onclick="removeEntry('${e.id}')" class="text-rose-600 text-xs font-bold uppercase">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderSummary(entries) {
+      const box = document.getElementById("summaryByTech");
+      const totals = new Map();
+
+      technicians.forEach((t) => totals.set(t, { hours: 0, value: 0 }));
+      entries.forEach((e) => {
+        const acc = totals.get(e.technician) || { hours: 0, value: 0 };
+        acc.hours += Number(e.hours);
+        acc.value += calcValue(e);
+        totals.set(e.technician, acc);
+      });
+
+      const list = Array.from(totals.entries())
+        .filter(([, v]) => v.hours > 0)
+        .sort((a, b) => b[1].value - a[1].value);
+
+      if (!list.length) {
+        box.innerHTML = `<p class="text-sm text-stone-500">Nenhum técnico com pagamento no mês.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map(([tech, data]) => `
+        <div class="border border-stone-200 rounded-xl px-3 py-2 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-sm">${tech}</p>
+            <p class="text-xs text-stone-500">${data.hours.toFixed(2).replace(".", ",")} h</p>
+          </div>
+          <p class="font-bold text-sm">${brl(data.value)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      const entries = filteredEntries();
+      updateKPIs(entries);
+      renderTable(entries);
+      renderSummary(entries);
+    }
+
+    function initSelects() {
+      const techSelect = document.getElementById("entryTechnician");
+      techSelect.innerHTML = technicians.map((t) => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    function bindForms() {
+      const configForm = document.getElementById("configForm");
+      const entryForm = document.getElementById("entryForm");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const clearMonthBtn = document.getElementById("clearMonthBtn");
+
+      document.getElementById("baseRate").value = state.config.baseRate;
+      document.getElementById("defaultMultiplier").value = state.config.defaultMultiplier;
+      document.getElementById("monthFilter").value = state.config.monthFilter;
+      document.getElementById("entryMultiplier").value = state.config.defaultMultiplier;
+      document.getElementById("entryDate").valueAsDate = new Date();
+
+      configForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        state.config.baseRate = Number(document.getElementById("baseRate").value || 0);
+        state.config.defaultMultiplier = Number(document.getElementById("defaultMultiplier").value || 1);
+        state.config.monthFilter = document.getElementById("monthFilter").value || state.config.monthFilter;
+        document.getElementById("entryMultiplier").value = state.config.defaultMultiplier;
+        saveState();
+        renderAll();
+      });
+
+      entryForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const date = document.getElementById("entryDate").value;
+        const technician = document.getElementById("entryTechnician").value;
+        const hours = Number(document.getElementById("entryHours").value || 0);
+        const multiplier = Number(document.getElementById("entryMultiplier").value || state.config.defaultMultiplier);
+        const reason = document.getElementById("entryReason").value.trim();
+
+        if (!date || !technician || hours <= 0 || multiplier <= 0) return;
+
+        state.entries.push({
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          date,
+          technician,
+          hours,
+          multiplier,
+          reason
+        });
+
+        saveState();
+        entryForm.reset();
+        document.getElementById("entryMultiplier").value = state.config.defaultMultiplier;
+        document.getElementById("entryDate").valueAsDate = new Date();
+        renderAll();
+      });
+
+      exportCsvBtn.addEventListener("click", () => {
+        const rows = filteredEntries();
+        if (!rows.length) return;
+        const header = ["data", "tecnico", "horas", "multiplicador", "valor", "motivo"];
+        const lines = rows.map((e) => [
+          e.date,
+          e.technician,
+          String(e.hours),
+          String(e.multiplier),
+          calcValue(e).toFixed(2),
+          `"${String(e.reason || "").replace(/"/g, '""')}"`
+        ].join(","));
+        const csv = [header.join(","), ...lines].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `opty_horas_extras_${state.config.monthFilter}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      clearMonthBtn.addEventListener("click", () => {
+        const ok = confirm(`Remover todos os lançamentos de ${state.config.monthFilter}?`);
+        if (!ok) return;
+        state.entries = state.entries.filter((e) => monthOf(e.date) !== state.config.monthFilter);
+        saveState();
+        renderAll();
+      });
+    }
+
+    function removeEntry(id) {
+      state.entries = state.entries.filter((e) => e.id !== id);
+      saveState();
+      renderAll();
+    }
+    window.removeEntry = removeEntry;
+
+    function init() {
+      loadState();
+      initSelects();
+      bindForms();
+      renderAll();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
